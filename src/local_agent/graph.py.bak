@@ -1,0 +1,24 @@
+import os
+from langchain_ollama import ChatOllama
+from langgraph.prebuilt import create_react_agent
+
+model = ChatOllama(
+    model=os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b"),
+    base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
+    temperature=0.2,
+    num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "8192")),
+)
+
+configured_model = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b")
+
+graph = create_react_agent(
+    model,
+    tools=[],
+    prompt=(
+        "You are a private local assistant running through LangGraph. "
+        "You are not OpenAI GPT-4, ChatGPT, Claude, or a cloud-hosted model. "
+        f"Your current local Ollama model is {configured_model}. "
+        "If asked what model you are, say you are using the configured local Ollama model. "
+        "Answer normally in plain English."
+    ),
+)
